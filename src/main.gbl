@@ -1,0 +1,25 @@
+import std::io;
+import color;
+
+func main(): int {
+    io::println(color::bold() + "Gobol Terminal Colors" + color::reset())
+    io::println("Red by trait".red())
+    io::println("Green by trait".green())
+    io::println("Blue by trait".blue())
+    io::println("256-color by trait".fg256(208))
+    io::println("Truecolor by trait".rgb(255, 180, 60))
+    io::println("Bold by trait".bold().red());
+    io::println("Bold by trait".bold())
+    io::println("Underlined by trait".underline())
+    io::println(color::fg16(1) + "Red" + color::reset())
+    io::println(color::fg16(2) + "Green" + color::reset())
+    io::println(color::fg16(4) + "Blue" + color::reset())
+    io::println(color::fg256(208) + "Orange (256)" + color::reset())
+    io::println(color::rgb_wrap("Truecolor RGB", 255, 180, 60))
+    io::println(color::styled("Styled text", color::bold() + color::underline(), color::fg_rgb(80, 180, 255), color::bg_rgb(30, 30, 30)))
+    io::println(color::rgb_bg_wrap(" RGB background ", 220, 50, 90))
+    io::println(color::brighten_rgb(100, 120, 180, 60) + "Brighter RGB" + color::reset())
+    io::println(color::darken_rgb(220, 180, 100, 80) + "Darker RGB" + color::reset())
+    io::println(color::blend_rgb(255, 0, 0, 0, 0, 255, 50) + "50% red / blue" + color::reset())
+    0
+}

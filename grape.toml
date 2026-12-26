@@ -1,0 +1,6 @@
+[project]
+name = "gobol-color"
+version = "0.1.0"
+entry = "src/main.gbl"
+description = "Terminal ANSI color and text style library for Gobol"
+license = "MIT"

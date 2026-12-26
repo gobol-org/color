@@ -1,0 +1,314 @@
+// Gobol terminal color library.
+// Provides ANSI foreground/background colors, RGB/256-color modes,
+// text styles, and convenience print helpers.
+
+import builtins;
+import std::io;
+
+trait TerminalColor {
+    func color(self, code: int): str;
+    func fg(self, code: int): str;
+    func bg(self, code: int): str;
+    func fg256(self, code: int): str;
+    func bg256(self, code: int): str;
+    func rgb(self, r: int, g: int, b: int): str;
+    func bg_rgb(self, r: int, g: int, b: int): str;
+    func bold(self): str;
+    func dim(self): str;
+    func italic(self): str;
+    func underline(self): str;
+    func blink(self): str;
+    func reverse(self): str;
+    func hidden(self): str;
+    func strike(self): str;
+    func red(self): str;
+    func green(self): str;
+    func blue(self): str;
+    func yellow(self): str;
+    func magenta(self): str;
+    func cyan(self): str;
+    func white(self): str;
+}
+
+impl TerminalColor for str {
+    func color(self, code: int): str {
+        return fg_wrap(self, code)
+    }
+
+    func fg(self, code: int): str {
+        return fg_wrap(self, code)
+    }
+
+    func bg(self, code: int): str {
+        return bg_wrap(self, code)
+    }
+
+    func fg256(self, code: int): str {
+        return fg256_for_text(self, code)
+    }
+
+    func bg256(self, code: int): str {
+        return bg256_for_text(self, code)
+    }
+
+    func rgb(self, r: int, g: int, b: int): str {
+        return rgb_wrap(self, r, g, b)
+    }
+
+    func bg_rgb(self, r: int, g: int, b: int): str {
+        return rgb_bg_wrap(self, r, g, b)
+    }
+
+    func bold(self): str {
+        return bold_for_text(self)
+    }
+
+    func dim(self): str {
+        return dim_for_text(self)
+    }
+
+    func italic(self): str {
+        return italic_for_text(self)
+    }
+
+    func underline(self): str {
+        return underline_for_text(self)
+    }
+
+    func blink(self): str {
+        return blink_for_text(self)
+    }
+
+    func reverse(self): str {
+        return reverse_for_text(self)
+    }
+
+    func hidden(self): str {
+        return hidden_for_text(self)
+    }
+
+    func strike(self): str {
+        return strike_for_text(self)
+    }
+
+    func red(self): str {
+        return fg_wrap(self, 1)
+    }
+
+    func green(self): str {
+        return fg_wrap(self, 2)
+    }
+
+    func blue(self): str {
+        return fg_wrap(self, 4)
+    }
+
+    func yellow(self): str {
+        return fg_wrap(self, 3)
+    }
+
+    func magenta(self): str {
+        return fg_wrap(self, 5)
+    }
+
+    func cyan(self): str {
+        return fg_wrap(self, 6)
+    }
+
+    func white(self): str {
+        return fg_wrap(self, 7)
+    }
+}
+
+func _esc(): str {
+    builtins::gobol_str_char(27)
+}
+
+func reset(): str {
+    _esc() + "[0m"
+}
+
+func clamp(value: int, low: int, high: int): int {
+    if value < low {
+        return low
+    }
+    if value > high {
+        return high
+    }
+    value
+}
+
+func bold(): str {
+    _esc() + "[1m"
+}
+
+func dim(): str {
+    _esc() + "[2m"
+}
+
+func italic(): str {
+    _esc() + "[3m"
+}
+
+func underline(): str {
+    _esc() + "[4m"
+}
+
+func blink(): str {
+    _esc() + "[5m"
+}
+
+func reverse(): str {
+    _esc() + "[7m"
+}
+
+func hidden(): str {
+    _esc() + "[8m"
+}
+
+func strike(): str {
+    _esc() + "[9m"
+}
+
+// 16-color mode. code 0-7: normal; 8-15: bright.
+func fg16(code: int): str {
+    var c = clamp(code, 0, 15)
+    if c < 8 {
+        return _esc() + "[3" + (c as str) + "m"
+    }
+    c = c - 8
+    _esc() + "[9" + (c as str) + "m"
+}
+
+func bg16(code: int): str {
+    var c = clamp(code, 0, 15)
+    if c < 8 {
+        return _esc() + "[4" + (c as str) + "m"
+    }
+    c = c - 8
+    _esc() + "[10" + (c as str) + "m"
+}
+
+func fg256(code: int): str {
+    var c = clamp(code, 0, 255)
+    _esc() + "[38;5;" + (c as str) + "m"
+}
+
+func bg256(code: int): str {
+    var c = clamp(code, 0, 255)
+    _esc() + "[48;5;" + (c as str) + "m"
+}
+
+func fg_rgb(r: int, g: int, b: int): str {
+    var rr = clamp(r, 0, 255)
+    var gg = clamp(g, 0, 255)
+    var bb = clamp(b, 0, 255)
+    _esc() + "[38;2;" + (rr as str) + ";" + (gg as str) + ";" + (bb as str) + "m"
+}
+
+func bg_rgb(r: int, g: int, b: int): str {
+    var rr = clamp(r, 0, 255)
+    var gg = clamp(g, 0, 255)
+    var bb = clamp(b, 0, 255)
+    _esc() + "[48;2;" + (rr as str) + ";" + (gg as str) + ";" + (bb as str) + "m"
+}
+
+func adjust_rgb(r: int, g: int, b: int, dr: int, dg: int, db: int): str {
+    fg_rgb(r + dr, g + dg, b + db)
+}
+
+func adjust_bg_rgb(r: int, g: int, b: int, dr: int, dg: int, db: int): str {
+    bg_rgb(r + dr, g + dg, b + db)
+}
+
+func brighten_rgb(r: int, g: int, b: int, amount: int): str {
+    adjust_rgb(r, g, b, amount, amount, amount)
+}
+
+func darken_rgb(r: int, g: int, b: int, amount: int): str {
+    adjust_rgb(r, g, b, -amount, -amount, -amount)
+}
+
+func blend_rgb(r1: int, g1: int, b1: int, r2: int, g2: int, b2: int, ratio: int): str {
+    var t = clamp(ratio, 0, 100)
+    var rr = (clamp(r1, 0, 255) * (100 - t) + clamp(r2, 0, 255) * t) / 100
+    var gg = (clamp(g1, 0, 255) * (100 - t) + clamp(g2, 0, 255) * t) / 100
+    var bb = (clamp(b1, 0, 255) * (100 - t) + clamp(b2, 0, 255) * t) / 100
+    fg_rgb(rr, gg, bb)
+}
+
+func fg_wrap(text: str, code: int): str {
+    fg16(code) + text + reset()
+}
+
+func bg_wrap(text: str, code: int): str {
+    bg16(code) + text + reset()
+}
+
+func rgb_wrap(text: str, r: int, g: int, b: int): str {
+    fg_rgb(r, g, b) + text + reset()
+}
+
+func rgb_bg_wrap(text: str, r: int, g: int, b: int): str {
+    bg_rgb(r, g, b) + text + reset()
+}
+
+func fg256_for_text(text: str, code: int): str {
+    fg256(code) + text + reset()
+}
+
+func bg256_for_text(text: str, code: int): str {
+    bg256(code) + text + reset()
+}
+
+func bold_for_text(text: str): str {
+    bold() + text + reset()
+}
+
+func dim_for_text(text: str): str {
+    dim() + text + reset()
+}
+
+func italic_for_text(text: str): str {
+    italic() + text + reset()
+}
+
+func underline_for_text(text: str): str {
+    underline() + text + reset()
+}
+
+func blink_for_text(text: str): str {
+    blink() + text + reset()
+}
+
+func reverse_for_text(text: str): str {
+    reverse() + text + reset()
+}
+
+func hidden_for_text(text: str): str {
+    hidden() + text + reset()
+}
+
+func strike_for_text(text: str): str {
+    strike() + text + reset()
+}
+
+func styled(text: str, style: str, foreground: str, background: str): str {
+    style + foreground + background + text + reset()
+}
+
+func print(text: str) {
+    io::print(text)
+}
+
+func println(text: str) {
+    io::println(text)
+}
+
+func print_rgb(text: str, r: int, g: int, b: int) {
+    io::print(rgb_wrap(text, r, g, b))
+}
+
+func println_rgb(text: str, r: int, g: int, b: int) {
+    io::println(rgb_wrap(text, r, g, b))
+}
